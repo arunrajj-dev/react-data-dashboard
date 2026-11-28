@@ -4,8 +4,8 @@ import {
   CarFront,
   FlaskConical,
   LayoutDashboard,
-  Menu,
   Moon,
+  PanelLeft,
   Search,
   Sun,
   Table2,
@@ -14,6 +14,11 @@ import { ThemeContext, useBookingFilters, useTheme } from './hooks'
 import { DashboardKpis } from './DashboardKpis'
 import { Bookings } from './Bookings'
 const Charts = lazy(() => import('./Charts'))
+const BookingBreakdown = lazy(() =>
+  import('./Charts').then(({ BookingBreakdown }) => ({
+    default: BookingBreakdown,
+  })),
+)
 const Lab = lazy(() => import('./Lab'))
 export default function App() {
   const [dark, toggle] = useReducer(
@@ -37,11 +42,12 @@ export default function App() {
 }
 function Shell() {
   const [menu, setMenu] = useState(false)
+  const [sidebarHidden, setSidebarHidden] = useState(false)
   const { dark, toggle } = useTheme()
   const lab = location.pathname === '/lab'
   const base = lab ? '/dashboard' : ''
   return (
-    <>
+    <div className={sidebarHidden ? 'shell sidebar-hidden' : 'shell'}>
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -73,7 +79,10 @@ function Shell() {
           </a>
         </nav>
         <div className="sidebar-footer">
-          <Activity size={16} /> Synthetic fixture data
+          <Activity size={16} />
+          <span>
+            Fixture data<small>Through 28 Nov 2026</small>
+          </span>
         </div>
       </aside>
       <div className="workspace">
@@ -85,11 +94,24 @@ function Shell() {
             aria-expanded={menu}
             onClick={() => setMenu((open) => !open)}
           >
-            <Menu size={20} />
+            <PanelLeft size={17} />
           </button>
-          <span className="breadcrumb">
-            Workspace <span>/</span> {lab ? 'Performance lab' : 'Overview'}
-          </span>
+          <button
+            className="icon desktop-menu"
+            aria-label="Toggle sidebar"
+            aria-controls="navigation"
+            aria-expanded={!sidebarHidden}
+            onClick={() => setSidebarHidden((hidden) => !hidden)}
+          >
+            <PanelLeft size={17} />
+          </button>
+          {lab ? (
+            <span className="workspace-title">Performance lab</span>
+          ) : (
+            <h1 className="workspace-title" id="overview">
+              Service overview
+            </h1>
+          )}
           <div className="top-actions">
             {!lab && (
               <button
@@ -122,7 +144,7 @@ function Shell() {
           )}
         </main>
       </div>
-    </>
+    </div>
   )
 }
 function Dashboard() {
@@ -131,20 +153,14 @@ function Dashboard() {
   const filters = { search, status, providerId, startDate, endDate }
   return (
     <>
-      <div className="page-heading" id="overview">
-        <div>
-          <h1>Service overview</h1>
-          <p>
-            Track booking activity, service outcomes, and completed revenue.
-          </p>
-        </div>
-        <span className="snapshot">Fixture through 28 Nov 2026</span>
-      </div>
       <DashboardKpis filters={filters} />
       <Suspense fallback={<p role="status">Loading charts…</p>}>
         <Charts filters={filters} />
       </Suspense>
       <Bookings params={params} change={change} reset={reset} />
+      <Suspense fallback={null}>
+        <BookingBreakdown filters={filters} />
+      </Suspense>
     </>
   )
 }

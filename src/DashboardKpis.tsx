@@ -1,11 +1,3 @@
-import {
-  CalendarDays,
-  Clock3,
-  CircleCheck,
-  CircleX,
-  Wallet,
-  Receipt,
-} from 'lucide-react'
 import { useSummary } from './api'
 import { Feedback } from './Feedback'
 import { money, number } from './format'
@@ -28,24 +20,14 @@ export function DashboardKpis({ filters }: { filters: Filters }) {
             {
               label: 'Total bookings',
               value: number(stats.total),
-              note: 'Across matching records',
-              Icon: CalendarDays,
-            },
-            {
-              label: 'Active bookings',
-              value: number(
-                stats.counts.pending +
-                  stats.counts.confirmed +
-                  stats.counts.in_progress,
-              ),
-              note: number(stats.counts.confirmed) + ' confirmed',
-              Icon: Clock3,
-            },
-            {
-              label: 'Completed bookings',
-              value: number(stats.counts.completed),
-              note: 'Services fulfilled',
-              Icon: CircleCheck,
+              badge: number(stats.counts.completed) + ' completed',
+              note:
+                number(
+                  stats.counts.pending +
+                    stats.counts.confirmed +
+                    stats.counts.in_progress,
+                ) + ' active bookings',
+              detail: 'Across matching records',
             },
             {
               label: 'Cancellation rate',
@@ -54,31 +36,32 @@ export function DashboardKpis({ filters }: { filters: Filters }) {
                   ? (100 * stats.counts.cancelled) / stats.total
                   : 0
                 ).toFixed(1) + '%',
-              note: number(stats.counts.cancelled) + ' cancelled',
-              Icon: CircleX,
+              note: number(stats.counts.cancelled) + ' cancelled bookings',
+              detail: 'Share of matching bookings',
             },
             {
               label: 'Completed revenue',
               value: money(stats.revenueMinor),
-              note: 'Completed bookings only',
-              Icon: Wallet,
+              note: 'Revenue from fulfilled services',
+              detail: 'Completed bookings only',
             },
             {
               label: 'Avg. booking value',
               value: money(stats.averageMinor),
-              note: 'Across all matching statuses',
-              Icon: Receipt,
+              note: 'Average amount per booking',
+              detail: 'Across all matching statuses',
             },
-          ].map(({ label, value, note, Icon }) => (
+          ].map(({ label, value, badge, note, detail }) => (
             <article className="panel kpi" key={label}>
-              <div className="kpi-label">
-                <span>{label}</span>
-                <span className="metric-icon">
-                  <Icon size={17} />
-                </span>
+              <div className="kpi-heading">
+                <span className="kpi-label">{label}</span>
+                {badge && <span className="badge">{badge}</span>}
               </div>
               <strong>{value}</strong>
-              <small>{note}</small>
+              <div className="kpi-footer">
+                <span>{note}</span>
+                <small>{detail}</small>
+              </div>
             </article>
           ))}
         </div>
